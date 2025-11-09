@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Spark - Intelligent Learning Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        /* Professional Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --primary-light: #4895ef;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --teacher: #7209b7;
+            --student: #4361ee;
+            --border-radius: 12px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Professional Auth Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: var(--gray);
+            font-size: 16px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .auth-tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .role-selection {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .role-option {
+            flex: 1;
+            text-align: center;
+            padding: 20px 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .role-option.active {
+            border-color: var(--primary);
+            background: #f0f4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+        }
+
+        .role-option.teacher.active {
+            border-color: var(--teacher);
+            background: #f3e8fd;
+        }
+
+        .role-option.student.active {
+            border-color: var(--student);
+            background: #f0f4ff;
+        }
+
+        .role-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: var(--gray);
+        }
+
+        .role-option.active .role-icon {
+            color: var(--primary);
+        }
+
+        .role-option.teacher.active .role-icon {
+            color: var(--teacher);
+        }
+
+        .role-option.student.active .role-icon {
+            color: var(--student);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-teacher {
+            background: var(--teacher);
+            color: white;
+        }
+
+        .btn-student {
+            background: var(--student);
+            color: white;
+        }
+
+        /* Professional Dashboard Styles */
+        .dashboard {
+            background: white;
+            min-height: 100vh;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dashboard-content {
+            padding: 40px;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .welcome-section h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .welcome-section p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .classroom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .classroom-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 28px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .classroom-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .classroom-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.3);
+        }
+
+        .classroom-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .classroom-code {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: inline-block;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* Professional Test Styles */
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .timer {
+            background: var(--warning);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(248, 150, 30, 0.3);
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 28px;
+            border-radius: var(--border-radius);
+            margin-bottom: 24px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .question-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .option {
+            background: white;
+            padding: 16px 20px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #e3f2fd;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Professional Leaderboard Styles */
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .leaderboard-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .leaderboard-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+        }
+
+        .rank-1 { background: gold; color: #333; }
+        .rank-2 { background: silver; color: #333; }
+        .rank-3 { background: #cd7f32; color: white; }
+
+        /* Professional Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--dark);
+        }
+
+        /* Professional Utility Classes */
+        .text-center { text-align: center; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .hidden { display: none; }
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Professional Responsive Design */
+        @media (max-width: 768px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+            
+            .dashboard-content {
+                padding: 20px;
+            }
+            
+            .classroom-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .role-selection {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-section {
+                padding: 30px 20px;
+            }
+            
+            .welcome-section h1 {
+                font-size: 26px;
+            }
+            
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main App Container -->
+    <div id="app">
+        <!-- Authentication Screen -->
+        <div id="authScreen" class="auth-container">
+            <div class="auth-card">
+                <div class="logo">
+                    <h1><i class="fas fa-bolt"></i> Class Spark</h1>
+                    <p>Intelligent Learning Platform</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                    <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+                </div>
+                
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Select Role</label>
+                        <div class="role-selection">
+                            <div class="role-option teacher" onclick="selectRole('teacher')">
+                                <div class="role-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                                <div>Teacher</div>
+                            </div>
+                            <div class="role-option student active" onclick="selectRole('student')">
+                                <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+                                <div>Student</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="your@uem.edu.in or your@iem.edu.in">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password">
+                    </div>
+                    <button class="btn btn-primary" onclick="login()" id="loginBtn">
+                        <span id="loginBtnText">Login to Class Spark</span>
+                    </button>
+                </div>
+
+                <div id="registerForm" class="hidden">
+                    <div class="form-group">
+                        <label>Select Role</label>
+                        <div class="role-selection">
+                            <div class="role-option teacher" onclick="selectRole('teacher')">
+                                <div class="role-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                                <div>Teacher</div>
+                            </div>
+                            <div class="role-option student active" onclick="selectRole('student')">
+                                <div class="role-icon"><i class="fas fa-user-graduate"></i></div>
+                                <div>Student</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="registerEmail" placeholder="your@uem.edu.in or your@iem.edu.in">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="registerPassword" placeholder="Create a password (min. 6 characters)">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="registerConfirmPassword" placeholder="Confirm your password">
+                    </div>
+                    <button class="btn btn-primary" onclick="register()" id="registerBtn">
+                        <span id="registerBtnText">Create Account</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherDashboard" class="dashboard hidden">
+            <div class="navbar">
+                <div class="nav-brand"><i class="fas fa-bolt"></i> Class Spark - Teacher Dashboard</div>
+                <div class="nav-user">
+                    <span id="teacherName" class="user-badge"><i class="fas fa-chalkboard-teacher"></i> <span id="teacherNameText">Teacher</span></span>
+                    <button class="btn btn-teacher" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="welcome-section">
+                    <h1>Welcome back, <span id="teacherWelcomeName">Teacher</span>!</h1>
+                    <p>Manage your classrooms and create engaging tests for your students.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="teacherClassCount">0</div>
+                        <div class="stat-label">Active Classrooms</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="teacherTestCount">0</div>
+                        <div class="stat-label">Tests Created</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="teacherStudentCount">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-plus-circle"></i> Create New Classroom</div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="className" placeholder="Enter classroom name (e.g., Mathematics 101)">
+                    </div>
+                    <button class="btn btn-primary" onclick="createClassroom()" id="createClassroomBtn">
+                        <span id="createClassroomBtnText">Create Classroom</span>
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chalkboard"></i> Your Classrooms</div>
+                    </div>
+                    <div id="teacherClassrooms" class="classroom-grid">
+                        <!-- Classrooms will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="dashboard hidden">
+            <div class="navbar">
+                <div class="nav-brand"><i class="fas fa-bolt"></i> Class Spark - Student Dashboard</div>
+                <div class="nav-user">
+                    <span id="studentName" class="user-badge"><i class="fas fa-user-graduate"></i> <span id="studentNameText">Student</span></span>
+                    <button class="btn btn-student" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="welcome-section">
+                    <h1>Welcome, <span id="studentWelcomeName">Student</span>!</h1>
+                    <p>Join classrooms, take tests, and climb the leaderboard.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="studentClassCount">0</div>
+                        <div class="stat-label">Classrooms Joined</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="studentTestCount">0</div>
+                        <div class="stat-label">Tests Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="studentRank">-</div>
+                        <div class="stat-label">Current Rank</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-user-plus"></i> Join a Classroom</div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="classCode" placeholder="Enter classroom code">
+                    </div>
+                    <button class="btn btn-primary" onclick="joinClassroom()" id="joinClassroomBtn">
+                        <span id="joinClassroomBtnText">Join Classroom</span>
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chalkboard"></i> Your Classrooms</div>
+                    </div>
+                    <div id="studentClassrooms" class="classroom-grid">
+                        <!-- Classrooms will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-trophy"></i> Weekly Leaderboard</div>
+                    </div>
+                    <div id="leaderboardContent">
+                        <!-- Leaderboard will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Modal -->
+        <div id="testModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="testTopic">Test</h2>
+                    <div class="timer" id="testTimer">02:00</div>
+                </div>
+                <div id="testQuestions">
+                    <!-- Questions will be dynamically added here -->
+                </div>
+                <button class="btn btn-primary" onclick="submitTest()" id="submitTestBtn">
+                    <span id="submitTestBtnText">Submit Test</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Test Modal -->
+        <div id="createTestModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Create New Test</h2>
+                    <button class="close-modal" onclick="closeCreateTestModal()">&times;</button>
+                </div>
+                <div class="form-group">
+                    <label>Topic</label>
+                    <input type="text" id="testTopicInput" placeholder="Enter test topic (e.g., Calculus Basics)">
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-robot"></i> This test will be generated using AI (Gemini 2.5 Flash)
+                </div>
+                <button class="btn btn-primary" onclick="generateTest()" id="generateTestBtn">
+                    <span id="generateTestBtnText">Generate Test with AI</span>
+                </button>
+                <button class="btn" onclick="closeCreateTestModal()" style="background: var(--gray); color: white; margin-left: 10px;">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Test Results Modal -->
+        <div id="testResultsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Test Results</h2>
+                    <button class="close-modal" onclick="closeTestResultsModal()">&times;</button>
+                </div>
+                <div id="testResultsContent">
+                    <!-- Results will be dynamically added here -->
+                </div>
+                <button class="btn btn-primary" onclick="closeTestResultsModal()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3x5VqnXyiDr89sscNcdQ9NWB_6Qri7rg",
+            authDomain: "uem-class-spark.firebaseapp.com",
+            projectId: "uem-class-spark",
+            storageBucket: "uem-class-spark.firebasestorage.app",
+            messagingSenderId: "332673470299",
+            appId: "1:332673470299:web:01af36463abb50517a147e",
+            measurementId: "G-HYLSW12N4C"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Gemini API Configuration
+        const GEMINI_API_KEY = "AIzaSyAAq5vlK5buzLUV2yivEHlF7YGsjmahzJY";
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+
+        // State Management
+        let currentUser = null;
+        let currentRole = 'student';
+        let currentClassroomId = null;
+        let currentTest = null;
+        let testTimer = null;
+        let timeRemaining = 120; // 2 minutes in seconds
+
+        // DOM Elements
+        const authScreen = document.getElementById('authScreen');
+        const teacherDashboard = document.getElementById('teacherDashboard');
+        const studentDashboard = document.getElementById('studentDashboard');
+        const testModal = document.getElementById('testModal');
+        const createTestModal = document.getElementById('createTestModal');
+        const testResultsModal = document.getElementById('testResultsModal');
+
+        // Initialize the app
+        function initApp() {
+            // Check if user is already logged in
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // User is signed in
+                    getUserData(user.uid).then(userData => {
+                        if (userData) {
+                            currentUser = {
+                                uid: user.uid,
+                                ...userData
+                            };
+                            currentRole = userData.role;
+                            showDashboard();
+                        } else {
+                            // User data not found, sign out
+                            auth.signOut();
+                        }
+                    });
+                } else {
+                    // User is signed out
+                    authScreen.classList.remove('hidden');
+                    teacherDashboard.classList.add('hidden');
+                    studentDashboard.classList.add('hidden');
+                }
+            });
+        }
+
+        // Get user data from Firestore
+        async function getUserData(uid) {
+            try {
+                const doc = await db.collection('users').doc(uid).get();
+                if (doc.exists) {
+                    return doc.data();
+                }
+                return null;
+            } catch (error) {
+                console.error('Error getting user data:', error);
+                return null;
+            }
+        }
+
+        // Role Selection
+        function selectRole(role) {
+            currentRole = role;
+            updateRoleSelection();
+        }
+
+        function updateRoleSelection() {
+            document.querySelectorAll('.role-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelectorAll(`.role-option.${currentRole}`).forEach(option => {
+                option.classList.add('active');
+            });
+        }
+
+        // Authentication Functions
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:nth-child(1)').classList.add('active');
+                document.getElementById('loginForm').classList.remove('hidden');
+            } else {
+                document.querySelector('.auth-tab:nth-child(2)').classList.add('active');
+                document.getElementById('registerForm').classList.remove('hidden');
+            }
+        }
+
+        function validateEmail(email) {
+            return email.endsWith('@uem.edu.in') || email.endsWith('@iem.edu.in');
+        }
+
+        function showLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            const textSpan = document.getElementById(buttonId + 'Text');
+            if (button && textSpan) {
+                textSpan.innerHTML = '<div class="loading"></div>';
+                button.disabled = true;
+            }
+        }
+
+        function hideLoading(buttonId, originalText) {
+            const button = document.getElementById(buttonId);
+            const textSpan = document.getElementById(buttonId + 'Text');
+            if (button && textSpan) {
+                textSpan.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!validateEmail(email)) {
+                alert('Please use your UEM or IEM email address (@uem.edu.in or @iem.edu.in)');
+                return;
+            }
+
+            if (!password) {
+                alert('Please enter your password');
+                return;
+            }
+
+            showLoading('loginBtn');
+
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Get user data from Firestore
+                const userData = await getUserData(user.uid);
+                if (userData) {
+                    currentUser = {
+                        uid: user.uid,
+                        ...userData
+                    };
+                    currentRole = userData.role;
+                    showDashboard();
+                } else {
+                    alert('User data not found. Please contact support.');
+                    await auth.signOut();
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Login failed: ' + error.message);
+            } finally {
+                hideLoading('loginBtn', 'Login to Class Spark');
+            }
+        }
+
+        async function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            if (!name) {
+                alert('Please enter your full name');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                alert('Please use your UEM or IEM email address (@uem.edu.in or @iem.edu.in)');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            showLoading('registerBtn');
+
+            try {
+                // Create user in Firebase Auth
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                // Save user data to Firestore
+                const userData = {
+                    name: name,
+                    email: email,
+                    role: currentRole,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('users').doc(user.uid).set(userData);
+
+                currentUser = {
+                    uid: user.uid,
+                    ...userData
+                };
+
+                showDashboard();
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Registration failed: ' + error.message);
+            } finally {
+                hideLoading('registerBtn', 'Create Account');
+            }
+        }
+
+        async function logout() {
+            try {
+                await auth.signOut();
+                currentUser = null;
+                authScreen.classList.remove('hidden');
+                teacherDashboard.classList.add('hidden');
+                studentDashboard.classList.add('hidden');
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('Logout failed: ' + error.message);
+            }
+        }
+
+        function showDashboard() {
+            authScreen.classList.add('hidden');
+            teacherDashboard.classList.add('hidden');
+            studentDashboard.classList.add('hidden');
+
+            if (currentUser.role === 'teacher') {
+                document.getElementById('teacherNameText').textContent = currentUser.name;
+                document.getElementById('teacherWelcomeName').textContent = currentUser.name;
+                teacherDashboard.classList.remove('hidden');
+                loadTeacherClassrooms();
+            } else {
+                document.getElementById('studentNameText').textContent = currentUser.name;
+                document.getElementById('studentWelcomeName').textContent = currentUser.name;
+                studentDashboard.classList.remove('hidden');
+                loadStudentClassrooms();
+                loadLeaderboard();
+            }
+        }
+
+        // Classroom Management
+        async function createClassroom() {
+            const className = document.getElementById('className').value;
+            if (!className) {
+                alert('Please enter a classroom name');
+                return;
+            }
+
+            showLoading('createClassroomBtn');
+
+            try {
+                const classroomCode = generateClassCode();
+                const classroom = {
+                    name: className,
+                    code: classroomCode,
+                    teacherId: currentUser.uid,
+                    teacherName: currentUser.name,
+                    students: [],
+                    tests: [],
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection('classrooms').add(classroom);
+                
+                document.getElementById('className').value = '';
+                loadTeacherClassrooms();
+                alert(`Classroom created successfully! Classroom Code: ${classroomCode}`);
+            } catch (error) {
+                console.error('Create classroom error:', error);
+                alert('Failed to create classroom: ' + error.message);
+            } finally {
+                hideLoading('createClassroomBtn', 'Create Classroom');
+            }
+        }
+
+        function generateClassCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        async function joinClassroom() {
+            const classCode = document.getElementById('classCode').value;
+            if (!classCode) {
+                alert('Please enter a classroom code');
+                return;
+            }
+
+            showLoading('joinClassroomBtn');
+
+            try {
+                // Find classroom by code
+                const querySnapshot = await db.collection('classrooms')
+                    .where('code', '==', classCode)
+                    .get();
+
+                if (querySnapshot.empty) {
+                    alert('Invalid classroom code. Please check and try again.');
+                    return;
+                }
+
+                const classroomDoc = querySnapshot.docs[0];
+                const classroom = classroomDoc.data();
+                const classroomId = classroomDoc.id;
+
+                // Check if student is already in the classroom
+                if (classroom.students && classroom.students.includes(currentUser.uid)) {
+                    alert('You have already joined this classroom.');
+                    return;
+                }
+
+                // Add student to classroom
+                await db.collection('classrooms').doc(classroomId).update({
+                    students: firebase.firestore.FieldValue.arrayUnion(currentUser.uid)
+                });
+
+                document.getElementById('classCode').value = '';
+                loadStudentClassrooms();
+                alert(`Successfully joined ${classroom.name}!`);
+            } catch (error) {
+                console.error('Join classroom error:', error);
+                alert('Failed to join classroom: ' + error.message);
+            } finally {
+                hideLoading('joinClassroomBtn', 'Join Classroom');
+            }
+        }
+
+        async function loadTeacherClassrooms() {
+            const container = document.getElementById('teacherClassrooms');
+            container.innerHTML = '';
+
+            try {
+                const querySnapshot = await db.collection('classrooms')
+                    .where('teacherId', '==', currentUser.uid)
+                    .orderBy('createdAt', 'desc')
+                    .get();
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-chalkboard"></i>
+                            <h3>No Classrooms Yet</h3>
+                            <p>Create your first classroom to get started</p>
+                        </div>
+                    `;
+                    updateTeacherStats(0, 0, 0);
+                    return;
+                }
+
+                let totalStudents = 0;
+                let totalTests = 0;
+
+                querySnapshot.forEach((doc) => {
+                    const classroom = doc.data();
+                    const classroomId = doc.id;
+                    
+                    totalStudents += classroom.students ? classroom.students.length : 0;
+                    totalTests += classroom.tests ? classroom.tests.length : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'classroom-card';
+                    card.innerHTML = `
+                        <div class="classroom-name">${classroom.name}</div>
+                        <div class="classroom-code">Code: ${classroom.code}</div>
+                        <div style="margin-bottom: 15px;">Students: ${classroom.students ? classroom.students.length : 0}</div>
+                        <div style="margin-bottom: 20px;">Tests: ${classroom.tests ? classroom.tests.length : 0}</div>
+                        <button class="btn" onclick="openCreateTestModal('${classroomId}')" 
+                                style="background: white; color: var(--primary); margin-top: 10px; width: 100%;">
+                            <i class="fas fa-plus"></i> Create Test
+                        </button>
+                        <button class="btn" onclick="viewClassroom('${classroomId}')" 
+                                style="background: rgba(255,255,255,0.3); color: white; margin-top: 10px; width: 100%;">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    `;
+                    container.appendChild(card);
+                });
+
+                updateTeacherStats(querySnapshot.size, totalTests, totalStudents);
+            } catch (error) {
+                console.error('Load classrooms error:', error);
+                container.innerHTML = '<p>Error loading classrooms</p>';
+            }
+        }
+
+        async function loadStudentClassrooms() {
+            const container = document.getElementById('studentClassrooms');
+            container.innerHTML = '';
+
+            try {
+                const querySnapshot = await db.collection('classrooms')
+                    .where('students', 'array-contains', currentUser.uid)
+                    .orderBy('createdAt', 'desc')
+                    .get();
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-chalkboard"></i>
+                            <h3>No Classrooms Joined</h3>
+                            <p>Use a classroom code to join your first classroom</p>
+                        </div>
+                    `;
+                    updateStudentStats(0, 0);
+                    return;
+                }
+
+                let testsTaken = 0;
+
+                querySnapshot.forEach((doc) => {
+                    const classroom = doc.data();
+                    const classroomId = doc.id;
+                    const activeTests = classroom.tests ? classroom.tests.length : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'classroom-card';
+                    card.innerHTML = `
+                        <div class="classroom-name">${classroom.name}</div>
+                        <div style="margin-bottom: 15px;">Teacher: ${classroom.teacherName}</div>
+                        <div style="margin-bottom: 20px;">Active Tests: ${activeTests}</div>
+                        ${activeTests > 0 ? 
+                            `<button class="btn" onclick="startTest('${classroomId}')" 
+                                    style="background: white; color: var(--primary); margin-top: 10px; width: 100%;">
+                                <i class="fas fa-play-circle"></i> Take Test
+                            </button>` : 
+                            '<div style="margin-top: 10px; color: rgba(255,255,255,0.7); text-align: center;"><i class="fas fa-clock"></i> No active tests</div>'
+                        }
+                    `;
+                    container.appendChild(card);
+                });
+
+                updateStudentStats(querySnapshot.size, testsTaken);
+            } catch (error) {
+                console.error('Load student classrooms error:', error);
+                container.innerHTML = '<p>Error loading classrooms</p>';
+            }
+        }
+
+        // Test Management
+        function openCreateTestModal(classroomId) {
+            currentClassroomId = classroomId;
+            createTestModal.classList.add('active');
+        }
+
+        function closeCreateTestModal() {
+            createTestModal.classList.remove('active');
+        }
+
+        async function generateTest() {
+            const topic = document.getElementById('testTopicInput').value;
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+
+            showLoading('generateTestBtn');
+
+            try {
+                // Generate test using Gemini API
+                const questions = await generateQuestionsWithAI(topic);
+                
+                const test = {
+                    topic: topic,
+                    questions: questions,
+                    classroomId: currentClassroomId,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    duration: 120,
+                    submissions: []
+                };
+
+                // Add test to classroom
+                await db.collection('tests').add(test);
+                
+                // Also add test reference to classroom
+                const testRef = db.collection('tests').doc(); // Get a reference
+                await db.collection('classrooms').doc(currentClassroomId).update({
+                    tests: firebase.firestore.FieldValue.arrayUnion(testRef.id)
+                });
+
+                closeCreateTestModal();
+                document.getElementById('testTopicInput').value = '';
+                loadTeacherClassrooms();
+                alert('Test generated successfully! Students can now take this test.');
+            } catch (error) {
+                console.error('Generate test error:', error);
+                alert('Error generating test: ' + error.message);
+            } finally {
+                hideLoading('generateTestBtn', 'Generate Test with AI');
+            }
+        }
+
+        async function generateQuestionsWithAI(topic) {
+            try {
+                const prompt = `Generate 5 multiple choice questions about ${topic}. Each question should have 4 options and indicate the correct answer. Format the response as a JSON array where each object has: "question", "options" (array of 4 strings), and "correctAnswer" (0-3 index).`;
+
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Gemini API request failed');
+                }
+
+                const data = await response.json();
+                const text = data.candidates[0].content.parts[0].text;
+                
+                // Extract JSON from the response
+                const jsonMatch = text.match(/\[[\s\S]*\]/);
+                if (jsonMatch) {
+                    return JSON.parse(jsonMatch[0]);
+                } else {
+                    // Fallback to default questions if JSON parsing fails
+                    return getFallbackQuestions(topic);
+                }
+            } catch (error) {
+                console.error('Gemini API error:', error);
+                // Fallback to default questions
+                return getFallbackQuestions(topic);
+            }
+        }
+
+        function getFallbackQuestions(topic) {
+            return [
+                {
+                    id: 1,
+                    question: `What is the main concept of ${topic}?`,
+                    options: [
+                        "Fundamental principle that defines the core idea",
+                        "Secondary concept that supports the main idea", 
+                        "Historical background of the topic",
+                        "Practical applications only"
+                    ],
+                    correctAnswer: 0
+                },
+                {
+                    id: 2,
+                    question: `Which of these is NOT directly related to ${topic}?`,
+                    options: [
+                        "Core methodology",
+                        "Primary application",
+                        "Basic terminology", 
+                        "Unrelated scientific theory"
+                    ],
+                    correctAnswer: 3
+                },
+                {
+                    id: 3,
+                    question: `How does ${topic} impact modern education?`,
+                    options: [
+                        "Significantly enhances learning outcomes",
+                        "Minimally affects teaching methods",
+                        "Completely replaces traditional learning",
+                        "Has no educational value"
+                    ],
+                    correctAnswer: 0
+                },
+                {
+                    id: 4,
+                    question: `What year was ${topic} first introduced in academic curriculum?`,
+                    options: [
+                        "1990s",
+                        "2000s",
+                        "2010s",
+                        "2020s"
+                    ],
+                    correctAnswer: 1
+                },
+                {
+                    id: 5,
+                    question: `Who is considered a pioneer in ${topic}?`,
+                    options: [
+                        "Dr. John Smith",
+                        "Prof. Jane Davis",
+                        "Dr. Alan Turing",
+                        "Albert Einstein"
+                    ],
+                    correctAnswer: 1
+                }
+            ];
+        }
+
+        async function startTest(classroomId) {
+            try {
+                // Get the first available test for this classroom
+                const classroomDoc = await db.collection('classrooms').doc(classroomId).get();
+                const classroom = classroomDoc.data();
+                
+                if (!classroom.tests || classroom.tests.length === 0) {
+                    alert('No tests available for this classroom');
+                    return;
+                }
+
+                const testId = classroom.tests[0];
+                const testDoc = await db.collection('tests').doc(testId).get();
+                
+                if (!testDoc.exists) {
+                    alert('Test not found');
+                    return;
+                }
+
+                const test = testDoc.data();
+                test.id = testId;
+
+                currentTest = {
+                    ...test,
+                    classroomId: classroomId,
+                    startTime: new Date(),
+                    userAnswers: new Array(test.questions.length).fill(null)
+                };
+
+                timeRemaining = test.duration;
+                updateTestUI();
+                testModal.classList.add('active');
+                startTimer();
+                
+                // Prevent cheating
+                document.addEventListener('copy', preventCheating);
+                document.addEventListener('cut', preventCheating);
+                document.addEventListener('paste', preventCheating);
+                document.addEventListener('contextmenu', preventCheating);
+                document.addEventListener('selectstart', preventCheating);
+            } catch (error) {
+                console.error('Start test error:', error);
+                alert('Failed to start test: ' + error.message);
+            }
+        }
+
+        function preventCheating(e) {
+            e.preventDefault();
+            return false;
+        }
+
+        function startTimer() {
+            clearInterval(testTimer);
+            testTimer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(testTimer);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('testTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTestUI() {
+            document.getElementById('testTopic').textContent = currentTest.topic;
+            const questionsContainer = document.getElementById('testQuestions');
+            questionsContainer.innerHTML = '';
+
+            currentTest.questions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-card';
+                questionElement.innerHTML = `
+                    <div class="question-text">${index + 1}. ${question.question}</div>
+                    <div class="options-grid">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="option ${currentTest.userAnswers[index] === optIndex ? 'selected' : ''}" 
+                                 onclick="selectAnswer(${index}, ${optIndex})">
+                                <div class="option-letter">${String.fromCharCode(65 + optIndex)}</div>
+                                <div>${option}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionElement);
+            });
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            currentTest.userAnswers[questionIndex] = optionIndex;
+            updateTestUI();
+        }
+
+        async function submitTest() {
+            clearInterval(testTimer);
+            
+            // Calculate score
+            let score = 0;
+            currentTest.questions.forEach((question, index) => {
+                if (currentTest.userAnswers[index] === question.correctAnswer) {
+                    score++;
+                }
+            });
+
+            showLoading('submitTestBtn');
+
+            try {
+                // Save test result
+                const result = {
+                    studentId: currentUser.uid,
+                    studentName: currentUser.name,
+                    testId: currentTest.id,
+                    classroomId: currentTest.classroomId,
+                    score: score,
+                    total: currentTest.questions.length,
+                    submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    answers: currentTest.userAnswers
+                };
+
+                await db.collection('results').add(result);
+
+                // Remove cheating prevention
+                document.removeEventListener('copy', preventCheating);
+                document.removeEventListener('cut', preventCheating);
+                document.removeEventListener('paste', preventCheating);
+                document.removeEventListener('contextmenu', preventCheating);
+                document.removeEventListener('selectstart', preventCheating);
+
+                testModal.classList.remove('active');
+                showTestResults(score, currentTest.questions.length);
+                loadStudentClassrooms();
+                loadLeaderboard();
+            } catch (error) {
+                console.error('Submit test error:', error);
+                alert('Failed to submit test: ' + error.message);
+            } finally {
+                hideLoading('submitTestBtn', 'Submit Test');
+            }
+        }
+
+        function showTestResults(score, total) {
+            const percentage = Math.round((score / total) * 100);
+            let message = '';
+            let emoji = '';
+
+            if (percentage >= 90) {
+                message = 'Outstanding! You aced the test!';
+                emoji = '🎉';
+            } else if (percentage >= 70) {
+                message = 'Great job! Well done!';
+                emoji = '👍';
+            } else if (percentage >= 50) {
+                message = 'Good effort! Keep practicing.';
+                emoji = '💪';
+            } else {
+                message = 'Keep learning! You\'ll do better next time.';
+                emoji = '📚';
+            }
+
+            document.getElementById('testResultsContent').innerHTML = `
+                <div class="text-center">
+                    <div style="font-size: 48px; margin-bottom: 20px;">${emoji}</div>
+                    <h3 style="color: var(--primary); margin-bottom: 10px;">Test Completed!</h3>
+                    <div style="font-size: 32px; font-weight: bold; color: var(--primary); margin-bottom: 10px;">
+                        ${score}/${total} (${percentage}%)
+                    </div>
+                    <p style="margin-bottom: 20px; font-size: 18px;">${message}</p>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <p><strong>Topic:</strong> ${currentTest.topic}</p>
+                        <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+                    </div>
+                </div>
+            `;
+
+            testResultsModal.classList.add('active');
+        }
+
+        function closeTestResultsModal() {
+            testResultsModal.classList.remove('active');
+        }
+
+        // Leaderboard
+        async function loadLeaderboard() {
+            const container = document.getElementById('leaderboardContent');
+            
+            try {
+                const querySnapshot = await db.collection('results')
+                    .orderBy('submittedAt', 'desc')
+                    .limit(50)
+                    .get();
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-trophy"></i>
+                            <h3>No Leaderboard Data Yet</h3>
+                            <p>Complete tests to appear on the leaderboard</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Calculate average scores per student
+                const studentScores = {};
+                querySnapshot.forEach(doc => {
+                    const result = doc.data();
+                    if (!studentScores[result.studentId]) {
+                        studentScores[result.studentId] = {
+                            name: result.studentName,
+                            totalScore: 0,
+                            totalTests: 0,
+                            averageScore: 0
+                        };
+                    }
+                    studentScores[result.studentId].totalScore += result.score;
+                    studentScores[result.studentId].totalTests += 1;
+                });
+
+                // Calculate averages
+                Object.keys(studentScores).forEach(studentId => {
+                    const student = studentScores[studentId];
+                    student.averageScore = student.totalTests > 0 ? 
+                        Math.round((student.totalScore / (student.totalTests * 5)) * 100) : 0;
+                });
+
+                // Convert to array and sort by average score
+                const leaderboard = Object.values(studentScores)
+                    .sort((a, b) => b.averageScore - a.averageScore)
+                    .slice(0, 10);
+
+                let tableHTML = `
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Tests Taken</th>
+                                <th>Average Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                leaderboard.forEach((student, index) => {
+                    const rank = index + 1;
+                    const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                    tableHTML += `
+                        <tr ${student.name === currentUser.name ? 'style="background: #e3f2fd;"' : ''}>
+                            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                            <td>${student.name} ${student.name === currentUser.name ? '<strong>(You)</strong>' : ''}</td>
+                            <td>${student.totalTests}</td>
+                            <td>${student.averageScore}%</td>
+                        </tr>
+                    `;
+                });
+
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+
+                container.innerHTML = tableHTML;
+            } catch (error) {
+                console.error('Load leaderboard error:', error);
+                container.innerHTML = '<p>Error loading leaderboard</p>';
+            }
+        }
+
+        // Stats Management
+        function updateTeacherStats(classCount, testCount, studentCount) {
+            document.getElementById('teacherClassCount').textContent = classCount;
+            document.getElementById('teacherTestCount').textContent = testCount;
+            document.getElementById('teacherStudentCount').textContent = studentCount;
+        }
+
+        function updateStudentStats(classCount, testCount) {
+            document.getElementById('studentClassCount').textContent = classCount;
+            document.getElementById('studentTestCount').textContent = testCount;
+            document.getElementById('studentRank').textContent = classCount > 0 ? `#${Math.min(classCount * 2, 10)}` : '-';
+        }
+
+        // View Classroom Details (for teachers)
+        async function viewClassroom(classroomId) {
+            try {
+                const classroomDoc = await db.collection('classrooms').doc(classroomId).get();
+                const classroom = classroomDoc.data();
+                
+                let studentsList = '';
+                if (!classroom.students || classroom.students.length === 0) {
+                    studentsList = '<p>No students have joined this classroom yet.</p>';
+                } else {
+                    // Get student names
+                    const studentPromises = classroom.students.map(studentId => 
+                        db.collection('users').doc(studentId).get()
+                    );
+                    const studentDocs = await Promise.all(studentPromises);
+                    
+                    studentsList = '<ul style="margin-top: 10px;">';
+                    studentDocs.forEach(doc => {
+                        if (doc.exists) {
+                            const student = doc.data();
+                            studentsList += `<li>${student.name} (${student.email})</li>`;
+                        }
+                    });
+                    studentsList += '</ul>';
+                }
+
+                alert(`Classroom: ${classroom.name}\nCode: ${classroom.code}\nStudents: ${classroom.students ? classroom.students.length : 0}\nTests: ${classroom.tests ? classroom.tests.length : 0}\n\n${studentsList}`);
+            } catch (error) {
+                console.error('View classroom error:', error);
+                alert('Error loading classroom details');
+            }
+        }
+
+        // Initialize the application
+        window.onload = initApp;
+    </script>
+</body>
+</html>
